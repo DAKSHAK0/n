@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+:root {
+  --background: #070b14;
+  --surface: #0d1320;
+  --surface-elevated: rgba(17, 24, 39, 0.82);
+  --card: rgba(17, 24, 39, 0.6);
+  --border: rgba(130, 160, 255, 0.15);
+  --border-strong: rgba(130, 160, 255, 0.28);
+  --foreground: #f5f7ff;
+  --muted: #9ca8c7;
+  --primary-accent: #7c5cff;
+  --secondary-accent: #00e5ff;
+  --alert-accent: #ff4d8d;
+  --success-accent: #31d0aa;
+  --warning-accent: #f5c451;
+  --font-body: var(--font-inter);
+  --font-display: var(--font-sora);
+  --font-mono: var(--font-ibm-plex-mono);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary-accent: var(--primary-accent);
+  --color-secondary-accent: var(--secondary-accent);
+  --color-alert-accent: var(--alert-accent);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html {
+  min-height: 100%;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(124, 92, 255, 0.18), transparent 24%),
+    radial-gradient(circle at 83% 18%, rgba(0, 229, 255, 0.12), transparent 20%),
+    radial-gradient(circle at 50% 100%, rgba(255, 77, 141, 0.09), transparent 26%),
+    linear-gradient(180deg, #0b1120 0%, #070b14 42%, #050810 100%);
+  color: var(--foreground);
+  font-family: var(--font-body), sans-serif;
+}
+
+body::before,
+body::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+}
+
+body::before {
+  background-image:
+    linear-gradient(rgba(124, 140, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 140, 255, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(circle at center, black 38%, transparent 88%);
+  opacity: 0.22;
+  z-index: -2;
+}
+
+body::after {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 0.7px, transparent 0.8px);
+  background-size: 6px 6px;
+  opacity: 0.05;
+  z-index: -1;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display), sans-serif;
+  letter-spacing: -0.03em;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input,
+textarea,
+select {
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+textarea {
+  resize: vertical;
+}
+
+::placeholder {
+  color: rgba(156, 168, 199, 0.68);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 1px rgba(0, 229, 255, 0.52),
+    0 0 0 4px rgba(0, 229, 255, 0.14),
+    0 0 32px rgba(0, 229, 255, 0.12);
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.26);
+  color: var(--foreground);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(10, 15, 27, 0.82);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid rgba(10, 15, 27, 0.82);
+  background: linear-gradient(180deg, rgba(124, 92, 255, 0.6), rgba(0, 229, 255, 0.45));
+}
+
+.glass-panel {
+  background:
+    linear-gradient(180deg, rgba(19, 27, 45, 0.86), rgba(8, 12, 22, 0.86)),
+    rgba(17, 24, 39, 0.6);
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 30px 80px -36px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(124, 92, 255, 0.06);
+  backdrop-filter: blur(22px);
+}
+
+.glass-panel-soft {
+  background: rgba(10, 16, 30, 0.74);
+  border: 1px solid rgba(130, 160, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 18px 42px -24px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(18px);
+}
+
+.panel-highlight {
+  background:
+    radial-gradient(circle at top right, rgba(124, 92, 255, 0.16), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(0, 229, 255, 0.12), transparent 24%),
+    linear-gradient(180deg, rgba(20, 28, 49, 0.92), rgba(10, 14, 25, 0.88));
+}
+
+.button-primary {
+  border: 1px solid rgba(124, 92, 255, 0.45);
+  background:
+    linear-gradient(135deg, rgba(124, 92, 255, 0.28), rgba(0, 229, 255, 0.1)),
+    rgba(14, 20, 35, 0.92);
+  color: var(--foreground);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 32px -16px rgba(124, 92, 255, 0.5);
+}
+
+.button-primary:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 36px -14px rgba(124, 92, 255, 0.55),
+    0 0 32px rgba(0, 229, 255, 0.15);
+}
+
+.button-secondary {
+  border: 1px solid rgba(130, 160, 255, 0.26);
+  background: rgba(12, 18, 32, 0.74);
+  color: var(--foreground);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 12px 26px -18px rgba(0, 0, 0, 0.72);
+}
+
+.button-secondary:hover {
+  border-color: rgba(0, 229, 255, 0.36);
+  background: rgba(15, 22, 38, 0.92);
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.12);
+}
+
+.button-alert {
+  border: 1px solid rgba(255, 77, 141, 0.34);
+  background: rgba(44, 14, 28, 0.72);
+  color: #ffd3e2;
+}
+
+.button-success {
+  border: 1px solid rgba(49, 208, 170, 0.3);
+  background: rgba(10, 40, 34, 0.74);
+  color: #d6fff3;
+}
+
+.input-shell {
+  min-height: 3.2rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(130, 160, 255, 0.18);
+  background: rgba(9, 13, 24, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 8px 30px -24px rgba(0, 0, 0, 0.8);
+}
+
+.input-shell:focus {
+  border-color: rgba(0, 229, 255, 0.42);
+  background: rgba(10, 16, 30, 0.95);
+}
+
+.soft-glow {
+  box-shadow: 0 0 28px rgba(124, 92, 255, 0.14);
+}
+
+.cyan-glow {
+  box-shadow: 0 0 26px rgba(0, 229, 255, 0.14);
+}
+
+.glow-pulse {
+  animation: glow-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(124, 92, 255, 0);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(124, 92, 255, 0.18);
+  }
+}
+
+@media (pointer: fine) {
+  body,
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  [role="button"] {
+    cursor: none !important;
+  }
+}
