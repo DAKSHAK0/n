@@ -42,6 +42,26 @@ export function normalizeDate(value: unknown) {
   return parsed.toISOString();
 }
 
+export function normalizeFollowUpDate(value: unknown) {
+  if (value != null && typeof value !== "string") {
+    throw new ValidationError("Please provide a valid date.");
+  }
+
+  const normalized = normalizeOptionalText(value);
+  if (!normalized) return null;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
+    const iso = normalizeDate(`${normalized}T00:00:00Z`);
+    if (!iso || iso.slice(0, 10) !== normalized) {
+      throw new ValidationError("Please provide a valid date.");
+    }
+    return iso;
+  }
+
+  // Preserve timestamp inputs already accepted by the API.
+  return normalizeDate(normalized);
+}
+
 export function getQueryValue(value: string | string[] | undefined) {
   if (Array.isArray(value)) {
     return value[0] ?? "";

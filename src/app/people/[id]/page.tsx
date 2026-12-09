@@ -22,6 +22,7 @@ import {
   generateRelationshipSnapshot,
   generateSuggestedMessage,
 } from "@/lib/relationship-templates";
+import { formatFollowUpDate, formatFollowUpRelativeDate } from "@/lib/follow-up-dates";
 import { compactLabel, formatDate, formatRelativeDate, getInitials } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -201,12 +202,12 @@ export default async function PersonProfilePage({
                 <div>
                   <p className="text-sm font-medium text-muted">Next follow-up</p>
                   <p className="mt-1 text-base font-semibold text-foreground">
-                    {formatDate(intelligence.metrics.nextFollowUpDate)}
+                    {formatFollowUpDate(intelligence.metrics.nextFollowUpDate)}
                   </p>
                   <p className="mt-1 text-sm text-muted">
                     {intelligence.metrics.followUpCompletedAt
                       ? `Completed ${formatRelativeDate(intelligence.metrics.followUpCompletedAt).toLowerCase()}`
-                      : formatRelativeDate(intelligence.metrics.nextFollowUpDate)}
+                      : formatFollowUpRelativeDate(intelligence.metrics.nextFollowUpDate)}
                   </p>
                 </div>
               </div>
@@ -330,8 +331,8 @@ export default async function PersonProfilePage({
                               </p>
                             ) : interaction.next_follow_up_date ? (
                               <p className="mt-3 text-sm text-secondary-accent">
-                                Follow up by {formatDate(interaction.next_follow_up_date)} (
-                                {formatRelativeDate(interaction.next_follow_up_date)})
+                                Follow up by {formatFollowUpDate(interaction.next_follow_up_date)} (
+                                {formatFollowUpRelativeDate(interaction.next_follow_up_date)})
                               </p>
                             ) : (
                               <p className="mt-3 text-sm text-muted">

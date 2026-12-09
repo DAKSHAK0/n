@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 
+import { formatFollowUpRelativeDate } from "@/lib/follow-up-dates";
 import type { AttentionQueueItem } from "@/lib/types";
 import { compactLabel, formatRelativeDate } from "@/lib/utils";
 
@@ -83,7 +84,7 @@ export function ContactFocusList({
               </span>
               <span>
                 {item.intelligence.metrics.nextFollowUpDate
-                  ? `Follow-up ${formatRelativeDate(item.intelligence.metrics.nextFollowUpDate)}`
+                  ? `Follow-up ${formatFollowUpRelativeDate(item.intelligence.metrics.nextFollowUpDate)}`
                   : "No follow-up scheduled"}
               </span>
             </div>
