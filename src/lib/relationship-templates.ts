@@ -6,6 +6,7 @@ import type {
   Tag,
   TemplateContext,
 } from "@/lib/types";
+import { formatFollowUpRelativeDate } from "@/lib/follow-up-dates";
 import { compactLabel, formatRelativeDate, truncateText } from "@/lib/utils";
 
 type TemplateContact = {
@@ -104,7 +105,7 @@ function getCurrentStateLine(context: TemplateContext, interactions: Interaction
   if (context.followUpStatus === "pending" && context.nextFollowUpDate) {
     return `You have ${context.totalInteractions} logged interaction${
       context.totalInteractions === 1 ? "" : "s"
-    }, and the next follow-up is due ${formatRelativeDate(context.nextFollowUpDate).toLowerCase()}.`;
+    }, and the next follow-up is due ${formatFollowUpRelativeDate(context.nextFollowUpDate).toLowerCase()}.`;
   }
 
   if (context.followUpStatus === "overdue") {

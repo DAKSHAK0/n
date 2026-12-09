@@ -10,9 +10,9 @@ import type {
   RelationshipTrend,
   Tag,
 } from "@/lib/types";
+import { formatFollowUpRelativeDate, getFollowUpDayDifference } from "@/lib/follow-up-dates";
 import { compactLabel, daysBetween, formatRelativeDate } from "@/lib/utils";
 
-const DAY_IN_MS = 1000 * 60 * 60 * 24;
 const NEEDS_ATTENTION_THRESHOLD = 55;
 const RECENT_ACTIVITY_WINDOW = 30;
 const STALE_RELATIONSHIP_DAYS = 14;
@@ -47,32 +47,6 @@ function roundScore(value: number) {
   return Math.round(clamp(value, 0, 100));
 }
 
-function getDateDiffFromToday(value: string | null | undefined) {
-  if (!value) {
-    return null;
-  }
-
-  const parsed = new Date(value);
-
-  if (Number.isNaN(parsed.valueOf())) {
-    return null;
-  }
-
-  const targetUtcMidnight = Date.UTC(
-    parsed.getUTCFullYear(),
-    parsed.getUTCMonth(),
-    parsed.getUTCDate(),
-  );
-  const now = new Date();
-  const todayUtcMidnight = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-  );
-
-  return Math.round((targetUtcMidnight - todayUtcMidnight) / DAY_IN_MS);
-}
-
 function sortInteractionsDescending(interactions: Interaction[]) {
   return [...interactions].sort((left, right) => {
     return (
@@ -94,18 +68,14 @@ function sortFollowUpsByDueDate(left: Interaction, right: Interaction) {
 
 export function getInteractionFollowUpStatus(
   interaction: Pick<Interaction, "next_follow_up_date" | "follow_up_completed_at">,
+  now = new Date(),
 ): FollowUpStatus {
   if (interaction.follow_up_completed_at) {
     return "completed";
   }
 
-  if (!interaction.next_follow_up_date) {
-    return "not_scheduled";
-  }
-
-  return new Date(interaction.next_follow_up_date).getTime() < Date.now()
-    ? "overdue"
-    : "pending";
+  const days = getFollowUpDayDifference(interaction.next_follow_up_date, now);
+  return days === null ? "not_scheduled" : days < 0 ? "overdue" : "pending";
 }
 
 export function getFollowUpStatusLabel(status: FollowUpStatus) {
@@ -179,7 +149,8 @@ function getMetrics(interactions: Interaction[]): RelationshipMetrics {
         );
       })[0] ?? null;
   const nextFollowUpDate = openFollowUp?.next_follow_up_date ?? null;
-  const followUpDayDiff = getDateDiffFromToday(nextFollowUpDate);
+  const now = new Date();
+  const followUpDayDiff = getFollowUpDayDifference(nextFollowUpDate, now);
   const completedStillCurrent =
     !openFollowUp &&
     Boolean(latestCompletedFollowUp?.follow_up_completed_at) &&
@@ -198,7 +169,7 @@ function getMetrics(interactions: Interaction[]): RelationshipMetrics {
     lastInteractionDate,
     nextFollowUpDate,
     followUpStatus: openFollowUp
-      ? getInteractionFollowUpStatus(openFollowUp)
+      ? getInteractionFollowUpStatus(openFollowUp, now)
       : completedStillCurrent
         ? "completed"
         : "not_scheduled",
@@ -512,7 +483,7 @@ export function generateReason(
     intelligence.metrics.upcomingFollowUpInDays !== null &&
     intelligence.metrics.upcomingFollowUpInDays <= 7
   ) {
-    return `Upcoming follow-up is scheduled ${formatRelativeDate(intelligence.metrics.nextFollowUpDate)}.`;
+    return `Upcoming follow-up is scheduled ${formatFollowUpRelativeDate(intelligence.metrics.nextFollowUpDate)}.`;
   }
 
   if (
@@ -564,7 +535,7 @@ function buildKeySignals(
     intelligence.metrics.overdueFollowUpDays > 0
       ? `Follow-up overdue by ${formatDayCount(intelligence.metrics.overdueFollowUpDays)}`
       : intelligence.metrics.nextFollowUpDate
-        ? `Follow-up ${formatRelativeDate(intelligence.metrics.nextFollowUpDate)}`
+        ? `Follow-up ${formatFollowUpRelativeDate(intelligence.metrics.nextFollowUpDate)}`
         : "No follow-up date scheduled",
     primaryStrategicTag ? `Strategic segment: ${primaryStrategicTag.label}` : null,
   ].filter((value): value is string => Boolean(value));

@@ -31,6 +31,7 @@ import type {
 } from "@/lib/types";
 import {
   normalizeDate,
+  normalizeFollowUpDate,
   normalizeOptionalText,
   requireText,
   ValidationError,
@@ -525,7 +526,7 @@ export async function addInteraction(personId: string, input: AddInteractionInpu
     interaction_type: interactionType,
     content: requireText(input.content, "Interaction details"),
     interaction_date: normalizeDate(input.interaction_date) ?? new Date().toISOString(),
-    next_follow_up_date: normalizeDate(input.next_follow_up_date),
+    next_follow_up_date: normalizeFollowUpDate(input.next_follow_up_date),
     follow_up_completed_at: null,
   };
 
@@ -552,6 +553,13 @@ export async function updateInteractionFollowUp(
     throw new ValidationError("Choose a valid follow-up action.");
   }
 
+  const nextFollowUpDate =
+    input.action === "reschedule" ? normalizeFollowUpDate(input.next_follow_up_date) : null;
+
+  if (input.action === "reschedule" && !nextFollowUpDate) {
+    throw new ValidationError("Choose a follow-up date.");
+  }
+
   const { data: existing, error: existingError } = await supabase
     .from("interactions")
     .select(
@@ -568,17 +576,13 @@ export async function updateInteractionFollowUp(
     throw new ValidationError("Interaction not found.");
   }
 
-  if (input.action === "reschedule" && !input.next_follow_up_date) {
-    throw new ValidationError("Choose a follow-up date.");
-  }
-
   const payload =
     input.action === "complete"
       ? {
           follow_up_completed_at: new Date().toISOString(),
         }
       : {
-          next_follow_up_date: normalizeDate(input.next_follow_up_date),
+          next_follow_up_date: nextFollowUpDate,
           follow_up_completed_at: null,
         };
 

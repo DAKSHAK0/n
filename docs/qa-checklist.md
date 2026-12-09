@@ -26,7 +26,8 @@
 2. Use the profile follow-up panel to reschedule an existing follow-up.
 3. Mark a pending or overdue follow-up as completed.
 4. Verify completed, pending, overdue, and not scheduled states render cleanly.
-5. Verify timeline cards show the correct follow-up status badge.
+5. Verify timeline cards show the correct follow-up status badge. A date-only follow-up due today stays pending for the UTC calendar day and becomes overdue the next day.
+6. Run `npm test` for the follow-up date and status regression cases.
 
 ## Dashboard flows
 
